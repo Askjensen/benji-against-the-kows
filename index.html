@@ -74,6 +74,12 @@ input{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border-radius
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
 .bar button{background:#2a3470;color:var(--ink)}
 .bar .rec{margin-left:auto;color:var(--gold);font-weight:800}
+body.fs{overflow:hidden}
+body.fs .machine{position:fixed;inset:0;z-index:50;height:100vh;height:100dvh;border-radius:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;background:#03050f;box-shadow:none}
+body.fs .screen{flex:1;aspect-ratio:auto;max-height:none;min-height:0;border-radius:0;box-shadow:none}
+body.fs .bar{margin:0;padding:4px 8px;gap:6px}
+body.fs .bar button{min-height:34px;padding:5px 12px;font-size:14px}
+body.fs .bar .rec{font-size:14px}
 .help{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:20px}
 .help div{background:var(--deep);border-radius:14px;padding:14px 16px}
 .help h3{margin:0 0 6px;font:20px/1.1 "Luckiest Guy",cursive;color:var(--gold)}
@@ -90,10 +96,10 @@ kbd{background:#2a3470;border-radius:6px;padding:1px 7px;color:var(--ink);font:7
 <main class="band" style="padding-top:0"><div class="wrap">
 <div class="machine">
 <div class="screen"><canvas id="c" tabindex="0" aria-label="The game"></canvas><div id="ov" class="ov"></div></div>
-<div class="bar"><button id="pause">Pause</button><button id="mute">Sound: on</button><span class="rec"><span class="coin"></span><span id="coins">0</span> coins</span></div>
+<div class="bar"><button id="pause">Pause</button><button id="mute">Sound: on</button><button id="fs">Fullscreen</button><span class="rec"><span class="coin"></span><span id="coins">0</span> coins</span></div>
 </div>
 <section class="help">
-<div><h3>Fly and shoot</h3><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys to fly. Aim with the mouse, and click or hold <kbd>Space</kbd> to shoot. <kbd>P</kbd> pauses. On a phone or tablet: the left joystick flies, and the right joystick aims and shoots.</p></div>
+<div><h3>Fly and shoot</h3><p><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> or the arrow keys to fly. Aim with the mouse, and click or hold <kbd>Space</kbd> to shoot. <kbd>P</kbd> pauses. <kbd>F</kbd> or the Fullscreen button fills the whole screen. On a phone or tablet: the left joystick flies, and the right joystick aims and shoots.</p></div>
 <div><h3>Watch out</h3><ul><li><b>Flying kows</b> cost a heart.</li><li><b>Soldier milk</b> slows you down for 3 seconds.</li><li><b>Kalf drones</b> fly straight into you.</li><li><b>Kow ninjas</b> teleport and throw stars.</li><li><b>Old kows</b> (wave 7+) shoot sour milk: half a heart.</li><li><b>Kow snipers</b> aim with a red laser first. Move!</li><li><b>Lava</b> burns half a heart. <b>Ice</b> is slippery!</li><li><b>Golden kows</b> are tough but drop lots of coins.</li></ul></div>
 <div><h3>Power-ups</h3><ul><li><b>Heart</b>: one life back</li><li><b>Triple shot</b>, <b>shield</b> and <b>speed</b> for 10 seconds</li><li><b>Super alien</b> (rare): every enemy explodes</li><li><b>Ghost UFO</b>: press <kbd>Shift</kbd></li></ul></div>
 <div><h3>Coins and levels</h3><p>Every enemy gives coins, and a boss gives 25. Buy UFOs and upgrades in the shop. Each level has 10 waves: a mini-boss in wave 5 and the boss in wave 10. Play Easy, then Medium, then Hard. Beat Hard to unlock the next level. Shoot fast for a combo bonus!</p></div>
@@ -556,6 +562,16 @@ ov.addEventListener('click',e=>{const bt=e.target.closest('[data-act]');if(!bt||
  else if(act==='buy'){const u=U(arg);if(!save.owned.includes(u.id)&&save.coins>=u.price&&(u.req==null||save.beaten.includes(u.req))){save.coins-=u.price;save.owned.push(u.id);save.ufo=u.id;persist();jingle();if(save.owned.length>=5)award('shopper');open('shop')}}
  else if(act==='pick'){save.ufo=arg;persist();beep(660,.08,'sine',.04);open('shop')}});
 pauseBtn.addEventListener('click',togglePause);
+const fsBtn=document.getElementById('fs');let realFS=false;
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const setFS=on=>{document.body.classList.toggle('fs',on);fsBtn.textContent=on?'Exit fullscreen':'Fullscreen';
+ if(on){const el=document.documentElement,req=el.requestFullscreen||el.webkitRequestFullscreen;if(req&&!fsEl()){try{const pr=req.call(el,{navigationUI:'hide'});realFS=true;if(pr&&pr.then)pr.then(()=>{if(IS_TOUCH&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}).catch(()=>{realFS=false})}catch(err){realFS=false}}}
+ else{realFS=false;if(fsEl()){const ex=document.exitFullscreen||document.webkitExitFullscreen;try{ex&&ex.call(document)}catch(err){}}}
+ setTimeout(()=>{cv.focus({preventScroll:true})},50)};
+fsBtn.addEventListener('click',()=>setFS(!document.body.classList.contains('fs')));
+const fsChange=()=>{if(!fsEl()&&realFS)setFS(false)};
+document.addEventListener('fullscreenchange',fsChange);document.addEventListener('webkitfullscreenchange',fsChange);
+addEventListener('keydown',e=>{if(e.code==='KeyF'&&e.target.tagName!=='INPUT')setFS(!document.body.classList.contains('fs'))});
 muteBtn.addEventListener('click',()=>{muted=!muted;muteBtn.textContent='Sound: '+(muted?'off':'on')});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')togglePause()});
 
