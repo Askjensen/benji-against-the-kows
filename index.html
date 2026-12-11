@@ -118,7 +118,7 @@ const cv=document.getElementById('c'),ov=document.getElementById('ov'),mainCtx=c
 const coinEl=document.getElementById('coins'),muteBtn=document.getElementById('mute'),pauseBtn=document.getElementById('pause');
 let W=800,H=500,Z=1,JR=55;
 const fit=()=>{const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),rw=r.width||800,rh=r.height||500;
- Z=document.body.classList.contains('fs')?Math.max(.7,Math.min(1.5,rh/560)):1;JR=55/Z;
+ Z=document.body.classList.contains('fs')?Math.max(.82,Math.min(1.5,rh/560)):1;JR=55/Z;
  W=rw/Z;H=rh/Z;cv.width=Math.round(rw*d);cv.height=Math.round(rh*d);mainCtx.setTransform(d*Z,0,0,d*Z,0,0)};
 const ro=new ResizeObserver(fit);ro.observe(cv);fit();
 const FONT='"Luckiest Guy",cursive',WORLD=2600,TAU=Math.PI*2,PU_TIME=10,SLOW_TIME=3;
